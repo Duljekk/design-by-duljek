@@ -54,11 +54,112 @@
 			"date": "Nov 2025 - Jan 2026",
 			"shots": [
 				{
-					"src": "/shots/morva_hr/morva_hr_1x.webp",
-					"srcSet": "/shots/morva_hr/morva_hr_1x.webp 1x, /shots/morva_hr/morva_hr_2x.webp 2x, /shots/morva_hr/morva_hr_3x.webp 3x",
+					"src": "/shots/morva_hr/morva_hr_1_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_1_1x.webp 1x, /shots/morva_hr/morva_hr_1_2x.webp 2x, /shots/morva_hr/morva_hr_1_3x.webp 3x",
 					"width": 1440,
 					"height": 900,
-					"alt": "MorvaHR"
+					"alt": "MorvaHR",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_1_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_2_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_2_1x.webp 1x, /shots/morva_hr/morva_hr_2_2x.webp 2x, /shots/morva_hr/morva_hr_2_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR dashboard",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_2_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_3_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_3_1x.webp 1x, /shots/morva_hr/morva_hr_3_2x.webp 2x, /shots/morva_hr/morva_hr_3_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR employee list",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_3_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_4_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_4_1x.webp 1x, /shots/morva_hr/morva_hr_4_2x.webp 2x, /shots/morva_hr/morva_hr_4_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR employee profile",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_4_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_5_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_5_1x.webp 1x, /shots/morva_hr/morva_hr_5_2x.webp 2x, /shots/morva_hr/morva_hr_5_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR monthly attendance report",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_5_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_6_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_6_1x.webp 1x, /shots/morva_hr/morva_hr_6_2x.webp 2x, /shots/morva_hr/morva_hr_6_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR mobile sign up",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_6_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_7_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_7_1x.webp 1x, /shots/morva_hr/morva_hr_7_2x.webp 2x, /shots/morva_hr/morva_hr_7_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR mobile home",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_7_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_8_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_8_1x.webp 1x, /shots/morva_hr/morva_hr_8_2x.webp 2x, /shots/morva_hr/morva_hr_8_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR mobile request leave",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_8_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_9_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_9_1x.webp 1x, /shots/morva_hr/morva_hr_9_2x.webp 2x, /shots/morva_hr/morva_hr_9_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR mobile leave type picker",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_9_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_10_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_10_1x.webp 1x, /shots/morva_hr/morva_hr_10_2x.webp 2x, /shots/morva_hr/morva_hr_10_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR mobile leave request details",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_10_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_11_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_11_1x.webp 1x, /shots/morva_hr/morva_hr_11_2x.webp 2x, /shots/morva_hr/morva_hr_11_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR mobile announcement",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_11_2x.webp"
+				},
+				{
+					"src": "/shots/morva_hr/morva_hr_12_1x.webp",
+					"srcSet": "/shots/morva_hr/morva_hr_12_1x.webp 1x, /shots/morva_hr/morva_hr_12_2x.webp 2x, /shots/morva_hr/morva_hr_12_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "MorvaHR mobile check-in confirmation",
+					"expandable": true,
+					"full": "/shots/morva_hr/morva_hr_12_2x.webp"
 				}
 			]
 		},
