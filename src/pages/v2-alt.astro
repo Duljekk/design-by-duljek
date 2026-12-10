@@ -1,0 +1,55 @@
+---
+import { Footer } from '../components/sections/Footer';
+import { Tools } from '../components/sections/Tools';
+import { SectionHeading } from '../components/ui/SectionHeading';
+import { CopyEmail } from '../components/v2/CopyEmail';
+import { ArchiveIndex } from '../components/v2-alt/ArchiveIndex';
+import { Desk } from '../components/v2-alt/Desk';
+import { Hero } from '../components/v2-alt/Hero';
+import { RailNav } from '../components/v2-alt/RailNav';
+import { WorkStage } from '../components/v2-alt/WorkStage';
+import Layout from '../layouts/Layout.astro';
+
+/* A second alternative homepage, trialled beside /v2 and kept out of search.
+ * Same reading column; the sections are separated by a hairline inside it
+ * rather than by construction lines across the window. Sections clear the
+ * sticky top bar below lg; on lg the nav sits beside the column instead. */
+const section = 'scroll-mt-14 border-t border-stone-200/80 px-3 py-16 lg:scroll-mt-0';
+---
+
+<Layout title="Design by Duljek" noindex>
+	<RailNav client:load />
+	<main id="top" class="relative overflow-x-clip">
+		<div class="mx-auto w-full max-w-page">
+			<section aria-label="Introduction" class="px-3 pt-10 pb-16 sm:pt-20 lg:pt-14 lg:pb-20">
+				<Hero client:load />
+			</section>
+
+			<section id="work" class={section}>
+				<WorkStage client:visible />
+			</section>
+
+			<section id="desk" class={section}>
+				<Desk client:visible />
+			</section>
+
+			<section id="archive" class={section}>
+				<ArchiveIndex client:visible />
+			</section>
+
+			<section id="tools" class={section}>
+				<Tools client:visible />
+			</section>
+
+			<section id="contact" class={`${section} flex flex-col gap-14`}>
+				<div class="flex flex-col gap-4 px-3">
+					<SectionHeading title="Contact">
+						The fastest way to reach me. Everything else is linked below.
+					</SectionHeading>
+					<CopyEmail client:visible />
+				</div>
+				<Footer client:visible />
+			</section>
+		</div>
+	</main>
+</Layout>

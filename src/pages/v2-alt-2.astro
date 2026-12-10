@@ -1,0 +1,55 @@
+---
+import { Feel } from '../components/v2-alt-2/Feel';
+import { Intro } from '../components/v2-alt-2/Intro';
+import { Ledger } from '../components/v2-alt-2/Ledger';
+import { SideNav } from '../components/v2-alt-2/SideNav';
+import { SignOff } from '../components/v2-alt-2/SignOff';
+import { ToolDock } from '../components/v2-alt-2/ToolDock';
+import { WorkIndex } from '../components/v2-alt-2/WorkIndex';
+import Layout from '../layouts/Layout.astro';
+
+/* A third alternative homepage, trialled beside /v2 and /v2-alt and kept out
+ * of search. Light only. The nav is pinned to the window's top-left on lg and
+ * the reading column stays centred; sections are set apart by space alone, and
+ * each one is composed differently (a grid, an instrument, a ledger, a dock). */
+const section = 'scroll-mt-14 pt-24';
+
+/* The page is prerendered, so "now" is the moment this build went out. */
+const now = new Date();
+const updated = new Intl.DateTimeFormat('en-US', {
+	month: 'short',
+	day: 'numeric',
+	year: 'numeric',
+}).format(now);
+---
+
+<Layout title="Design by Duljek" noindex>
+	<div class="selection:bg-stone-900 selection:text-bone-white">
+		<SideNav client:load />
+		<main id="top" class="mx-auto w-full max-w-page px-3 pt-10 pb-10 lg:pt-14">
+			<section aria-label="Introduction">
+				<Intro client:load updated={updated} />
+			</section>
+
+			<section id="work" class={section}>
+				<WorkIndex client:visible />
+			</section>
+
+			<section id="feel" class={section}>
+				<Feel client:visible />
+			</section>
+
+			<section id="archive" class={section}>
+				<Ledger />
+			</section>
+
+			<section id="tools" class={section}>
+				<ToolDock client:visible />
+			</section>
+
+			<section id="contact" class={section}>
+				<SignOff client:visible year={now.getFullYear()} />
+			</section>
+		</main>
+	</div>
+</Layout>

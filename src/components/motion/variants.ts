@@ -13,7 +13,7 @@ import type { Variants } from 'motion/react';
  *   snappy — badges & pop-ins  stiffness 500 / damping 25
  * ───────────────────────────────────────────────────────── */
 
-const SPRING = {
+export const SPRING = {
 	gentle: { type: 'spring', stiffness: 300, damping: 30 },
 	snappy: { type: 'spring', stiffness: 500, damping: 25 },
 	/* Critically damped (damping ≈ 2√stiffness). For travel measured in single
@@ -29,6 +29,19 @@ export const viewportOnce = { once: true } as const;
 export const fadeUp: Variants = {
 	hidden: { opacity: 0, y: OFFSET_Y },
 	visible: { opacity: 1, y: 0, transition: SPRING.gentle },
+};
+
+/* Resolves into focus instead of sliding in: a third of fadeUp's travel plus a
+ * short focus pull. For display type, where a 24px rise reads as a lurch. The
+ * blur rides a tween because a spring's overshoot would dip it below 0px. */
+export const blurIn: Variants = {
+	hidden: { opacity: 0, y: 8, filter: 'blur(6px)' },
+	visible: {
+		opacity: 1,
+		y: 0,
+		filter: 'blur(0px)',
+		transition: { ...SPRING.gentle, filter: { duration: 0.4, ease: 'easeOut' } },
+	},
 };
 
 export const fadeIn: Variants = {

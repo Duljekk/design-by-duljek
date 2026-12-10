@@ -14,7 +14,7 @@ export default defineConfig({
 		plugins: [tailwindcss()],
 	},
 
-	integrations: [react(), sitemap()],
+	integrations: [react(), sitemap({ filter: (page) => !/\/v2(-alt(-2)?)?\/$/.test(page) })],
 
 	adapter: vercel(),
 

@@ -26,6 +26,11 @@
 	--font-sans: "Switzer Variable", ui-sans-serif, system-ui, sans-serif;
 
 	--container-page: 681px;
+
+	/* Display type on the V2-alt-2 trial page. Not from Figma: set by eye for
+	 * Switzer at 48px, where the stock leading and tracking steps sit too loose. */
+	--leading-display: 1.08;
+	--tracking-display: -0.03em;
 }
 
 @layer base {
@@ -40,6 +45,34 @@
 
 	body {
 		@apply bg-bone-white font-sans text-stone-950 antialiased;
+	}
+}
+
+/* ─────────────────────────────────────────────────────────
+ * CROSS — one mark on the V2 playground canvas.
+ *
+ * Kept as CSS rather than utilities because the swell is per-cell distance
+ * math: the field publishes the pointer (--px/--py) and the ripple ring
+ * (--wave from --wx/--wy) in cell units, each cross carries its own centre
+ * (--cx/--cy), and hypot() turns those into how close it is. Done here, a
+ * moving pointer costs a style recalc instead of a React render per cross.
+ * max(a - b, b - a) stands in for abs(), which older Chromium lacks.
+ * ───────────────────────────────────────────────────────── */
+@layer components {
+	.cross {
+		--near: max(0, 1 - hypot(var(--px) - var(--cx), var(--py) - var(--cy)) / 3);
+		--from-wave: hypot(var(--wx) - var(--cx), var(--wy) - var(--cy));
+		--ring: max(0, 1 - max(var(--from-wave) - var(--wave), var(--wave) - var(--from-wave)) / 1.5);
+		scale: calc(1 + 0.6 * var(--near) + 0.7 * var(--ring));
+		transition:
+			scale 140ms ease-out,
+			color 200ms ease-out;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cross {
+			scale: 1;
+		}
 	}
 }
 

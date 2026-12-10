@@ -1,0 +1,62 @@
+---
+import { Footer } from '../components/sections/Footer';
+import { Tools } from '../components/sections/Tools';
+import { SectionHeading } from '../components/ui/SectionHeading';
+import { Archive } from '../components/v2/Archive';
+import { CopyEmail } from '../components/v2/CopyEmail';
+import { ColumnGuides, SectionRule } from '../components/v2/Guides';
+import { Hero } from '../components/v2/Hero';
+import { Playground } from '../components/v2/Playground';
+import { SiteNav } from '../components/v2/SiteNav';
+import { WorkGrid } from '../components/v2/WorkGrid';
+import Layout from '../layouts/Layout.astro';
+
+/* An alternative take on the homepage, kept out of search until it replaces
+ * the current one. Sections clear the sticky top bar on small screens; on lg
+ * the nav sits beside the column instead, so there is nothing to clear. */
+const section = 'scroll-mt-14 px-3 py-14 sm:py-16 lg:scroll-mt-0';
+---
+
+<Layout title="Design by Duljek" noindex>
+	<SiteNav client:load />
+	<main id="top" class="relative overflow-x-clip">
+		<div class="relative mx-auto w-full max-w-page">
+			<ColumnGuides />
+
+			<section aria-label="Introduction" class="px-3 pt-10 pb-14 sm:pt-20 sm:pb-16 lg:pt-14">
+				<Hero client:load />
+			</section>
+
+			<SectionRule />
+			<section id="work" class={section}>
+				<WorkGrid client:visible />
+			</section>
+
+			<SectionRule />
+			<section id="playground" class={section}>
+				<Playground client:visible />
+			</section>
+
+			<SectionRule />
+			<section id="archive" class={section}>
+				<Archive client:visible />
+			</section>
+
+			<SectionRule />
+			<section id="tools" class={section}>
+				<Tools client:visible />
+			</section>
+
+			<SectionRule />
+			<section id="contact" class={`${section} flex flex-col gap-14`}>
+				<div class="flex flex-col gap-4 px-3">
+					<SectionHeading title="Contact">
+						The fastest way to reach me. Everything else is linked below.
+					</SectionHeading>
+					<CopyEmail client:visible />
+				</div>
+				<Footer client:visible />
+			</section>
+		</div>
+	</main>
+</Layout>
