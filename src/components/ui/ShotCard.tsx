@@ -308,12 +308,20 @@ export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null }:
 	return (
 		<div className={fluid ? 'w-full' : 'w-[464px]'}>
 			<div className="relative p-4">
-				<div
+				{/* Shots of different proportions (Explorations mixes 6:5 and 16:10)
+				    reshape the frame on the strip's own spring. aspect-ratio is a
+				    layout property, but it is the only one that keeps the card shell,
+				    the dots and the object-cover crop all moving together: the shell's
+				    layout warp never sees this change, since only ShotCard re-renders,
+				    so a snapped ratio jumped the whole card at the start of the slide. */}
+				<motion.div
 					ref={frameRef}
 					className={`relative isolate overflow-hidden rounded-[6px] bg-white shadow-[0px_0px_0px_1px_rgba(0,0,0,0.06),0px_3px_6px_-3px_rgba(0,0,0,0.1)] ${
 						fluid ? 'w-full' : 'w-[432px]'
 					}`}
-					style={{ aspectRatio: `${current.width} / ${current.height}` }}
+					initial={false}
+					animate={{ aspectRatio: current.width / current.height }}
+					transition={reduceMotion ? { duration: 0 } : slide}
 				>
 					{strip.layers.map((layer) => {
 						const shot = shots[layer.shot];
@@ -403,7 +411,7 @@ export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null }:
 							</StripSlide>
 						);
 					})}
-				</div>
+				</motion.div>
 
 				{shots.length > 1 && (
 					<div
