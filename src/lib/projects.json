@@ -11,6 +11,14 @@
 					"height": 900,
 					"alt": "HireWise landing page",
 					"href": "https://dribbble.com/shots/27792976-HireWise-Homepage"
+				},
+				{
+					"src": "/shots/hirewise/hirewise_2_1x.webp",
+					"srcSet": "/shots/hirewise/hirewise_2_1x.webp 1x, /shots/hirewise/hirewise_2_2x.webp 2x, /shots/hirewise/hirewise_2_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "HireWise homepage hero over office photo",
+					"href": "https://dribbble.com/shots/27795935-HireWise-Homepage"
 				}
 			]
 		},
@@ -230,6 +238,15 @@
 			"date": "Sep 2025 - Now",
 			"shots": [
 				{
+					"src": "/shots/hirewise/hirewise_alt_1x.webp",
+					"srcSet": "/shots/hirewise/hirewise_alt_1x.webp 1x, /shots/hirewise/hirewise_alt_2x.webp 2x, /shots/hirewise/hirewise_alt_3x.webp 3x",
+					"width": 1440,
+					"height": 1200,
+					"alt": "HireWise recruiting agent integrations diagram",
+					"expandable": true,
+					"full": "/shots/hirewise/hirewise_alt_2x.webp"
+				},
+				{
 					"src": "/shots/explorations/explorations_1_1x.webp",
 					"srcSet": "/shots/explorations/explorations_1_1x.webp 1x, /shots/explorations/explorations_1_2x.webp 2x, /shots/explorations/explorations_1_3x.webp 3x",
 					"width": 1440,
@@ -246,6 +263,15 @@
 					"alt": "Nano landing page hero isometric view",
 					"expandable": true,
 					"full": "/shots/explorations/explorations_2_2x.webp"
+				},
+				{
+					"src": "/shots/fieldmark/fieldmark_1x.webp",
+					"srcSet": "/shots/fieldmark/fieldmark_1x.webp 1x, /shots/fieldmark/fieldmark_2x.webp 2x, /shots/fieldmark/fieldmark_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "Fieldmark e-invoice reader hero",
+					"expandable": true,
+					"full": "/shots/fieldmark/fieldmark_2x.webp"
 				},
 				{
 					"src": "/shots/explorations/explorations_3_1x.webp",
