@@ -1,8 +1,59 @@
 {
 	"works": [
 		{
+			"title": "Fina",
+			"date": "Oct - Nov 2026",
+			"shots": [
+				{
+					"src": "/shots/fina/fina_1_1x.webp",
+					"srcSet": "/shots/fina/fina_1_1x.webp 1x, /shots/fina/fina_1_2x.webp 2x, /shots/fina/fina_1_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "Fina wallet home",
+					"expandable": true,
+					"full": "/shots/fina/fina_1_2x.webp"
+				},
+				{
+					"src": "/shots/fina/fina_2_1x.webp",
+					"srcSet": "/shots/fina/fina_2_1x.webp 1x, /shots/fina/fina_2_2x.webp 2x, /shots/fina/fina_2_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "Fina add transaction",
+					"expandable": true,
+					"full": "/shots/fina/fina_2_2x.webp"
+				},
+				{
+					"src": "/shots/fina/fina_3_1x.webp",
+					"srcSet": "/shots/fina/fina_3_1x.webp 1x, /shots/fina/fina_3_2x.webp 2x, /shots/fina/fina_3_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "Fina transaction confirmation",
+					"expandable": true,
+					"full": "/shots/fina/fina_3_2x.webp"
+				},
+				{
+					"src": "/shots/fina/fina_4_1x.webp",
+					"srcSet": "/shots/fina/fina_4_1x.webp 1x, /shots/fina/fina_4_2x.webp 2x, /shots/fina/fina_4_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "Fina transaction details",
+					"expandable": true,
+					"full": "/shots/fina/fina_4_2x.webp"
+				},
+				{
+					"src": "/shots/fina/fina_5_1x.webp",
+					"srcSet": "/shots/fina/fina_5_1x.webp 1x, /shots/fina/fina_5_2x.webp 2x, /shots/fina/fina_5_3x.webp 3x",
+					"width": 1440,
+					"height": 900,
+					"alt": "Fina receipt scanner",
+					"expandable": true,
+					"full": "/shots/fina/fina_5_2x.webp"
+				}
+			]
+		},
+		{
 			"title": "HireWise",
-			"date": "Sep 2026 - Now",
+			"date": "Sep 2026",
 			"shots": [
 				{
 					"src": "/shots/hirewise/hirewise_1_1x.webp",
