@@ -3,6 +3,7 @@
 		{
 			"title": "Fina",
 			"date": "Oct - Nov 2026",
+			"group": "product",
 			"shots": [
 				{
 					"src": "/shots/fina/fina_1_1x.webp",
@@ -54,6 +55,7 @@
 		{
 			"title": "HireWise",
 			"date": "Sep 2026",
+			"group": "product",
 			"shots": [
 				{
 					"src": "/shots/hirewise/hirewise_1_1x.webp",
@@ -73,10 +75,11 @@
 				}
 			]
 		},
-		{ "title": "Fuel Me", "date": "March - Sep 2026", "href": "https://fuel.me" },
+		{ "title": "Fuel Me", "date": "March - Sep 2026", "group": "framer", "href": "https://fuel.me" },
 		{
 			"title": "Nano",
 			"date": "Feb 2026",
+			"group": "product",
 			"shots": [
 				{
 					"src": "/shots/nano/nano_1_1x.webp",
@@ -109,8 +112,139 @@
 			]
 		},
 		{
+			"title": "Jaicob",
+			"date": "Jan - March 2026",
+			"group": "social",
+			"shotScale": 0.6,
+			"shots": [
+				{
+					"src": "/shots/jaicob/jaicob_1_1x.webp",
+					"srcSet": "/shots/jaicob/jaicob_1_1x.webp 1x, /shots/jaicob/jaicob_1_2x.webp 2x",
+					"width": 540,
+					"height": 675,
+					"alt": "Jaicob AI-powered candidate matching",
+					"expandable": true,
+					"full": "/shots/jaicob/jaicob_1_2x.webp"
+				},
+				{
+					"src": "/shots/jaicob/jaicob_2_1x.webp",
+					"srcSet": "/shots/jaicob/jaicob_2_1x.webp 1x, /shots/jaicob/jaicob_2_2x.webp 2x",
+					"width": 540,
+					"height": 675,
+					"alt": "Jaicob, you stay focused on decisions",
+					"expandable": true,
+					"full": "/shots/jaicob/jaicob_2_2x.webp"
+				},
+				{
+					"src": "/shots/jaicob/jaicob_3_1x.webp",
+					"srcSet": "/shots/jaicob/jaicob_3_1x.webp 1x, /shots/jaicob/jaicob_3_2x.webp 2x",
+					"width": 540,
+					"height": 675,
+					"alt": "Jaicob testimonial from Rabobank",
+					"expandable": true,
+					"full": "/shots/jaicob/jaicob_3_2x.webp"
+				},
+				{
+					"src": "/shots/jaicob/jaicob_4_1x.webp",
+					"srcSet": "/shots/jaicob/jaicob_4_1x.webp 1x, /shots/jaicob/jaicob_4_2x.webp 2x",
+					"width": 540,
+					"height": 675,
+					"alt": "Jaicob, one AI recruitment agent for every channel",
+					"expandable": true,
+					"full": "/shots/jaicob/jaicob_4_2x.webp"
+				},
+				{
+					"src": "/shots/jaicob/jaicob_5_1x.webp",
+					"srcSet": "/shots/jaicob/jaicob_5_1x.webp 1x, /shots/jaicob/jaicob_5_2x.webp 2x",
+					"width": 540,
+					"height": 675,
+					"alt": "Jaicob, this is not an ATS",
+					"expandable": true,
+					"full": "/shots/jaicob/jaicob_5_2x.webp"
+				},
+				{
+					"src": "/shots/jaicob/jaicob_6_1x.webp",
+					"srcSet": "/shots/jaicob/jaicob_6_1x.webp 1x, /shots/jaicob/jaicob_6_2x.webp 2x",
+					"width": 540,
+					"height": 675,
+					"alt": "Jaicob testimonial, top match via G2",
+					"expandable": true,
+					"full": "/shots/jaicob/jaicob_6_2x.webp"
+				},
+				{
+					"src": "/shots/jaicob/jaicob_7_1x.webp",
+					"srcSet": "/shots/jaicob/jaicob_7_1x.webp 1x, /shots/jaicob/jaicob_7_2x.webp 2x",
+					"width": 540,
+					"height": 675,
+					"alt": "Jaicob connects to your recruitment tools in minutes",
+					"expandable": true,
+					"full": "/shots/jaicob/jaicob_7_2x.webp"
+				},
+				{
+					"src": "/shots/jaicob/jaicob_8_1x.webp",
+					"srcSet": "/shots/jaicob/jaicob_8_1x.webp 1x, /shots/jaicob/jaicob_8_2x.webp 2x",
+					"width": 540,
+					"height": 675,
+					"alt": "Jaicob connects to your recruitment tools, team layout",
+					"expandable": true,
+					"full": "/shots/jaicob/jaicob_8_2x.webp"
+				},
+				{
+					"src": "/shots/jaicob/motion_1_poster.webp",
+					"video": "/shots/jaicob/motion_1.mp4",
+					"fullVideo": "/shots/jaicob/motion_1_2x.mp4",
+					"width": 540,
+					"height": 960,
+					"alt": "Jaicob motion video 1",
+					"expandable": true,
+					"full": "/shots/jaicob/motion_1_poster.webp"
+				},
+				{
+					"src": "/shots/jaicob/motion_2_poster.webp",
+					"video": "/shots/jaicob/motion_2.mp4",
+					"fullVideo": "/shots/jaicob/motion_2_2x.mp4",
+					"width": 540,
+					"height": 960,
+					"alt": "Jaicob motion video 2",
+					"expandable": true,
+					"full": "/shots/jaicob/motion_2_poster.webp"
+				},
+				{
+					"src": "/shots/jaicob/motion_3_poster.webp",
+					"video": "/shots/jaicob/motion_3.mp4",
+					"fullVideo": "/shots/jaicob/motion_3_2x.mp4",
+					"width": 540,
+					"height": 960,
+					"alt": "Jaicob motion video 3",
+					"expandable": true,
+					"full": "/shots/jaicob/motion_3_poster.webp"
+				},
+				{
+					"src": "/shots/jaicob/motion_4_poster.webp",
+					"video": "/shots/jaicob/motion_4.mp4",
+					"fullVideo": "/shots/jaicob/motion_4_2x.mp4",
+					"width": 540,
+					"height": 960,
+					"alt": "Jaicob motion video 4",
+					"expandable": true,
+					"full": "/shots/jaicob/motion_4_poster.webp"
+				},
+				{
+					"src": "/shots/jaicob/motion_5_poster.webp",
+					"video": "/shots/jaicob/motion_5.mp4",
+					"fullVideo": "/shots/jaicob/motion_5_2x.mp4",
+					"width": 540,
+					"height": 960,
+					"alt": "Jaicob motion video 5",
+					"expandable": true,
+					"full": "/shots/jaicob/motion_5_poster.webp"
+				}
+			]
+		},
+		{
 			"title": "MorvaHR",
 			"date": "Nov 2025 - Jan 2026",
+			"group": "product",
 			"shots": [
 				{
 					"src": "/shots/morva_hr/morva_hr_1_1x.webp",
@@ -225,6 +359,7 @@
 		{
 			"title": "Nova",
 			"date": "Sep - Nov 2025",
+			"group": "product",
 			"shots": [
 				{
 					"src": "/shots/nova/nova_1s_1x.webp",
@@ -287,6 +422,7 @@
 		{
 			"title": "Explorations",
 			"date": "Sep 2025 - Now",
+			"group": "product",
 			"shots": [
 				{
 					"src": "/shots/hirewise/hirewise_alt_1x.webp",
@@ -359,7 +495,7 @@
 			"title": "GetHired",
 			"date": "March - May 2025",
 			"category": "product",
-			"href": "https://design-by-duljek.framer.website/works/gethired"
+			"href": "/blog/designing-gethired"
 		},
 		{
 			"title": "uTOIP Telkomsel",

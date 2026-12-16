@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useReducedMotion } from 'motion/react';
-import { works } from '../../lib/projects';
+import { workGroups, works } from '../../lib/projects';
 import { fadeUp, staggerContainer, viewportOnce } from '../motion/variants';
 import { SectionHeading } from '../ui/SectionHeading';
 import { ProjectList } from './ProjectList';
@@ -23,7 +23,7 @@ export function Works() {
 					<span className="font-medium text-stone-800">Morva Labs</span>
 				</SectionHeading>
 			</motion.div>
-			<ProjectList items={works} />
+			<ProjectList items={works} groups={workGroups} />
 		</motion.section>
 	);
 }

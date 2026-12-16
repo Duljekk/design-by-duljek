@@ -11,10 +11,11 @@ import {
 	useTransform,
 	type ValueAnimationTransition,
 } from 'motion/react';
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { Shot } from '../../lib/projects';
 import { BLUR_UP, BlurImage, type BlurUpTuning } from './BlurImage';
 import type { LightboxRequest } from './ShotLightbox';
+import { ShotVideo } from './ShotVideo';
 
 interface Props {
 	shots: Shot[];
@@ -27,6 +28,9 @@ interface Props {
 	 * and `expandedSrc` is the shot it currently has lifted off the card. */
 	onExpand?: (request: LightboxRequest) => void;
 	expandedSrc?: string | null;
+	/* Scales the desktop frame and its wrapper, for a project whose shots should
+	 * sit smaller than the Figma width. 1 is the Figma size. */
+	scale?: number;
 }
 
 /* ─────────────────────────────────────────────────────────
@@ -70,12 +74,25 @@ const SLIDE = {
 const FRAME_WIDTH = 432;
 const SEAM_OVERLAP = 1;
 
-/* The ShotCard wrapper's outer width — must match `w-[464px]` below. Exported
- * so ProjectList knows the shared card's width for shot projects without
- * duplicating the constant. */
-export const SHOT_CARD_WIDTH = 464;
+/* The wrapper's side padding (`p-4`). It is not scaled with the frame, so a
+ * shrunk frame keeps the same gutter around it. */
+const SHOT_CARD_GUTTER = 32;
+
+/* The ShotCard wrapper's outer width for a frame at `scale`. Exported so
+ * ProjectList knows the shared card's width for shot projects without
+ * duplicating the geometry. */
+export const shotCardWidth = (scale = 1) => FRAME_WIDTH * scale + SHOT_CARD_GUTTER;
 
 const AUTO_ADVANCE_MS = 4000;
+
+/* How long a video shot holds on its last frame before the card moves on. */
+const VIDEO_HOLD_MS = 4000;
+
+/* The page dots show at most this many shots at once, with the current one in
+ * the middle until the list runs out at either end. */
+const DOT_WINDOW = 7;
+/* One dot's slot: the 24px touch target (size-6) each dot sits in. */
+const DOT_SLOT = 24;
 
 /* One shot's place on the strip. `slot` is its fixed position in frame widths.
  * `id` only ever increases, so it doubles as the React key (every shot that
@@ -153,15 +170,14 @@ const LOCKED = {
 /* ─────────────────────────────────────────────────────────
  * PAGE INDICATOR — MORPH STORYBOARD
  *
- * The active dot is a SINGLE shared pill (motion layoutId) that
- * lives on top of a stable row of stone-200 dots. When the slide
- * changes it doesn't pop from circle→pill at the new index — it
- * physically glides across the gap and morphs from the pill's
- * resting shape, so the indicator reads as one continuous object.
+ * The active dot is a stone-400 pill that sits over a row of stone-200
+ * dots. The row and the pill share one spring. Near the ends of the list
+ * the pill travels across its window; in the middle the pill stays put
+ * and the dots slide past it, so the indicator reads as one object.
  *
  *   rest    stone-400 pill sits over the active dot (covers it)
- *  change   pill springs to the new dot's slot (position glide)
- *   over    dots underneath stay put; hover lightens inactive ones
+ *  change   pill glides to its slot, or the row slides under it
+ *   over    hover lightens inactive dots
  * ───────────────────────────────────────────────────────── */
 const INDICATOR = {
 	// Spring for the pill's glide between slots. Soft, low-bounce = seamless.
@@ -185,7 +201,7 @@ const INDICATOR = {
  *   next     → new shot enters from the right, moving left
  *   previous → new shot enters from the left, moving right
  * Inactive dots lighten to stone-300 on hover. */
-export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null }: Props) {
+export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null, scale = 1 }: Props) {
 	const reduceMotion = useReducedMotion();
 	/* The strip (see stepStrip) and the shot it is springing to.
 	 *
@@ -196,10 +212,6 @@ export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null }:
 	const [strip, setStrip] = useState(INITIAL_STRIP);
 	const target = targetOf(strip);
 	const index = target.shot;
-
-	// Unique per card so multiple carousels don't share one global layoutId
-	// (which would make their pills animate toward each other across the page).
-	const pillId = useId();
 
 	const dial = useDialKit('Shot Carousel', {
 		travel: SLIDE.travel,
@@ -225,19 +237,45 @@ export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null }:
 	 * this equals minus its slot. `travel` is one slot in px. Both are motion
 	 * values, so the move and a resize reach every slide without a re-render. */
 	const position = useMotionValue(0);
-	const travel = useMotionValue(FRAME_WIDTH - SEAM_OVERLAP);
+	const frameWidth = FRAME_WIDTH * scale;
+	const travel = useMotionValue(frameWidth - SEAM_OVERLAP);
 
 	/* Auto-advance multi-shot carousels every 4s. Disabled for single shots
 	 * and when the user prefers reduced motion. The interval is keyed on the
 	 * current index, so any change — auto or manual — resets the full 4s. */
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `index` is unused in the body but deliberately kept as a dep so manual navigation (goTo) restarts the 5s timer, not just auto-advance.
 	useEffect(() => {
-		if (shots.length <= 1 || reduceMotion || expandedSrc) return;
+		if (shots.length <= 1 || reduceMotion || expandedSrc || shots[index]?.video) return;
 		const timer = setInterval(() => {
 			setStrip((prev) => stepStrip(prev, (targetOf(prev).shot + 1) % shots.length, 1));
 		}, AUTO_ADVANCE_MS);
 		return () => clearInterval(timer);
 	}, [shots.length, index, reduceMotion, expandedSrc]);
+
+	/* A video shot advances when its clip ends, after a hold. The timer is
+	 * cleared when the card moves off that shot, so a late `ended` can't skip one. */
+	const videoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `index` is unused in the body; the cleanup runs when the card moves off a shot, which is the point.
+	useEffect(
+		() => () => {
+			if (videoTimer.current) clearTimeout(videoTimer.current);
+		},
+		[index],
+	);
+
+	const onVideoEnded = (shotIndex: number) => {
+		if (shots.length <= 1 || reduceMotion || expandedSrc) return;
+		if (videoTimer.current) clearTimeout(videoTimer.current);
+		videoTimer.current = setTimeout(
+			() =>
+				setStrip((prev) =>
+					targetOf(prev).shot === shotIndex
+						? stepStrip(prev, (shotIndex + 1) % shots.length, 1)
+						: prev,
+				),
+			VIDEO_HOLD_MS,
+		);
+	};
 
 	/* In `fluid` mode the frame width is set by the container, so a slot can't
 	 * be a constant: it is measured off the frame and re-measured on
@@ -251,13 +289,13 @@ export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null }:
 		const frame = frameRef.current;
 		if (!frame) return;
 
-		const sync = () => travel.set(Math.max((frame.offsetWidth || FRAME_WIDTH) - SEAM_OVERLAP, 0));
+		const sync = () => travel.set(Math.max((frame.offsetWidth || frameWidth) - SEAM_OVERLAP, 0));
 		sync();
 
 		const observer = new ResizeObserver(sync);
 		observer.observe(frame);
 		return () => observer.disconnect();
-	}, [travel]);
+	}, [travel, frameWidth]);
 
 	/* The DialKit spring as of the latest render, read when a move starts. Held
 	 * in a ref so tweaking the panel (or any other re-render) never restarts a
@@ -305,8 +343,17 @@ export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null }:
 	const goTo = (i: number) =>
 		setStrip((prev) => stepStrip(prev, i, i > targetOf(prev).shot ? 1 : -1));
 
+	const dotCount = Math.min(shots.length, DOT_WINDOW);
+	const dotStart = Math.max(
+		0,
+		Math.min(index - Math.floor(DOT_WINDOW / 2), shots.length - dotCount),
+	);
+
 	return (
-		<div className={fluid ? 'w-full' : 'w-[464px]'}>
+		<div
+			className={fluid ? 'w-full' : undefined}
+			style={fluid ? undefined : { width: shotCardWidth(scale) }}
+		>
 			<div className="relative p-4">
 				{/* Shots of different proportions (Explorations mixes 6:5 and 16:10)
 				    reshape the frame on the strip's own spring. aspect-ratio is a
@@ -317,9 +364,10 @@ export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null }:
 				<motion.div
 					ref={frameRef}
 					className={`relative isolate overflow-hidden rounded-[6px] bg-white shadow-[0px_0px_0px_1px_rgba(0,0,0,0.06),0px_3px_6px_-3px_rgba(0,0,0,0.1)] ${
-						fluid ? 'w-full' : 'w-[432px]'
+						fluid ? 'w-full' : ''
 					}`}
 					initial={false}
+					style={fluid ? undefined : { width: frameWidth }}
 					animate={{ aspectRatio: current.width / current.height }}
 					transition={reduceMotion ? { duration: 0 } : slide}
 				>
@@ -342,19 +390,39 @@ export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null }:
 										type="button"
 										aria-label={`Enlarge: ${shot.alt}`}
 										aria-haspopup="dialog"
-										onClick={(event) => onExpand?.({ shot, source: event.currentTarget })}
+										onClick={(event) =>
+											onExpand?.({
+												shot,
+												source: event.currentTarget,
+												video: shot.video
+													? event.currentTarget.querySelector<HTMLVideoElement>('video')
+													: null,
+											})
+										}
 										className={`block size-full cursor-zoom-in ${
 											expandedSrc === shot.src ? 'invisible' : ''
 										}`}
 									>
-										<BlurImage
-											src={shot.src}
-											srcSet={shot.srcSet}
-											alt=""
-											width={shot.width}
-											height={shot.height}
-											tuning={blurUp}
-										/>
+										{shot.video ? (
+											<ShotVideo
+												src={shot.video}
+												poster={shot.src}
+												width={shot.width}
+												height={shot.height}
+												active={layer.id === strip.targetId}
+												playable={!reduceMotion && expandedSrc !== shot.src}
+												onEnded={() => onVideoEnded(layer.shot)}
+											/>
+										) : (
+											<BlurImage
+												src={shot.src}
+												srcSet={shot.srcSet}
+												alt=""
+												width={shot.width}
+												height={shot.height}
+												tuning={blurUp}
+											/>
+										)}
 									</button>
 								) : shot.href ? (
 									<a
@@ -415,36 +483,46 @@ export function ShotCard({ shots, fluid = false, onExpand, expandedSrc = null }:
 
 				{shots.length > 1 && (
 					<div
-						className={`absolute bottom-[31px] left-1/2 flex -translate-x-1/2 items-center transition-opacity duration-200 ease-out ${
+						className={`absolute bottom-[31px] left-1/2 -translate-x-1/2 transition-opacity duration-200 ease-out ${
 							expandedSrc ? 'opacity-0' : 'opacity-100'
 						}`}
 					>
-						{shots.map((shot, i) => {
-							const active = i === index;
-							return (
-								<button
-									key={shot.src}
-									type="button"
-									onClick={() => goTo(i)}
-									aria-label={`Show image ${i + 1} of ${shots.length}`}
-									aria-current={active}
-									className="group/dot relative flex size-6 items-center justify-center"
-								>
-									{/* Stable base dot — the row never moves; the pill glides over it. */}
-									<span className="size-1.5 rounded-full bg-stone-200 transition-colors group-hover/dot:bg-stone-300" />
-									{/* Shared active pill — one element that springs between slots. */}
-									{active && (
-										<span className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
-											<motion.span
-												layoutId={`activeDot-${pillId}`}
-												className="h-1.5 w-3.5 rounded-full bg-stone-400"
-												transition={glide}
-											/>
-										</span>
-									)}
-								</button>
-							);
-						})}
+						<div className="relative overflow-hidden" style={{ width: dotCount * DOT_SLOT }}>
+							{/* The whole row slides; the pill stays in the middle of the window. */}
+							<motion.div
+								className="flex"
+								initial={false}
+								animate={{ x: -dotStart * DOT_SLOT }}
+								transition={glide}
+							>
+								{shots.map((shot, i) => {
+									const outside = i < dotStart || i >= dotStart + dotCount;
+									return (
+										<button
+											key={shot.src}
+											type="button"
+											onClick={() => goTo(i)}
+											aria-label={`Show image ${i + 1} of ${shots.length}`}
+											aria-current={i === index}
+											inert={outside}
+											className="group/dot flex size-6 shrink-0 items-center justify-center"
+										>
+											<span className="size-1.5 rounded-full bg-stone-200 transition-colors group-hover/dot:bg-stone-300" />
+										</button>
+									);
+								})}
+							</motion.div>
+							{/* The active pill sits over its dot; it only moves when the window hits an end. */}
+							<motion.span
+								aria-hidden="true"
+								className="pointer-events-none absolute top-0 left-0 flex size-6 items-center justify-center"
+								initial={false}
+								animate={{ x: (index - dotStart) * DOT_SLOT }}
+								transition={glide}
+							>
+								<span className="h-1.5 w-3.5 rounded-full bg-stone-400" />
+							</motion.span>
+						</div>
 					</div>
 				)}
 			</div>

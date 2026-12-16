@@ -4,15 +4,15 @@ import { useDialKit } from 'dialkit';
 import type { Transition, Variants } from 'motion/react';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { Fragment, type RefObject, useEffect, useRef, useState } from 'react';
 import previewData from '../../lib/link-previews.json';
-import type { Project } from '../../lib/projects';
+import type { Project, WorkGroup } from '../../lib/projects';
 import { useCanHover } from '../../lib/useCanHover';
 import { fadeUp, staggerContainer } from '../motion/variants';
 import type { LinkPreview } from '../ui/LinkPreviewCard';
 import { LinkPreviewCard, previewCardWidth } from '../ui/LinkPreviewCard';
 import { ProjectItem } from '../ui/ProjectItem';
-import { ShotCard, SHOT_CARD_WIDTH } from '../ui/ShotCard';
+import { ShotCard, shotCardWidth } from '../ui/ShotCard';
 import { type LightboxRequest, ShotLightbox } from '../ui/ShotLightbox';
 
 const previews = previewData as Record<string, LinkPreview | undefined>;
@@ -104,6 +104,10 @@ interface Props {
 	 * under the press instead of re-running the section's intro. */
 	containerVariants?: Variants;
 	itemVariants?: Variants;
+	/* When given, a label row opens each run of items sharing a `group`. The
+	 * labels live inside the one list so the shared card can still travel
+	 * between rows of different groups. */
+	groups?: readonly { id: WorkGroup; label: string }[];
 }
 
 /* Which rows own a card on touch. A project with an `href` is a direct link
@@ -117,7 +121,7 @@ const hasTouchCard = (project?: Project): boolean =>
  * project carries both (same precedence as ProjectCardBody's render). */
 const cardWidthOf = (project: Project, preview?: LinkPreview): number => {
 	if (preview) return previewCardWidth(project.previewImageScale);
-	if (project.shots?.length) return SHOT_CARD_WIDTH;
+	if (project.shots?.length) return shotCardWidth(project.shotScale);
 	return previewCardWidth();
 };
 
@@ -197,6 +201,7 @@ function ProjectCardBody({
 					<ShotCard
 						shots={project.shots}
 						fluid={fluid}
+						scale={project.shotScale}
 						onExpand={onExpand}
 						expandedSrc={expandedSrc}
 					/>
@@ -210,6 +215,7 @@ export function ProjectList({
 	items,
 	containerVariants = staggerContainer,
 	itemVariants = fadeUp,
+	groups,
 }: Props) {
 	const reduceMotion = useReducedMotion();
 	const canHover = useCanHover();
@@ -472,7 +478,11 @@ export function ProjectList({
 							transition={
 								reduceMotion
 									? { duration: 0 }
-									: { y: HIGHLIGHT.travel, height: HIGHLIGHT.warp, opacity: HIGHLIGHT.fade }
+									: {
+											y: HIGHLIGHT.travel,
+											height: HIGHLIGHT.warp,
+											opacity: HIGHLIGHT.fade,
+										}
 							}
 						/>
 					)}
@@ -481,26 +491,35 @@ export function ProjectList({
 
 			<div ref={listRef} className="relative z-10 flex flex-col">
 				{items.map((item, index) => (
-					<motion.div
-						key={item.title}
-						ref={(element) => {
-							itemRefs.current[index] = element;
-						}}
-						variants={itemVariants}
-						onFocus={canHover ? () => pointAt(index) : undefined}
-						onBlur={canHover ? scheduleClose : undefined}
-					>
-						<ProjectItem
-							title={item.title}
-							date={item.date}
-							href={item.href}
-							active={active === index}
-							interactive={Boolean(item.href || item.shots?.length)}
-							sharedHighlight={MORPH_HIGHLIGHT}
-							onActivate={!canHover && hasTouchCard(item) ? () => toggle(index) : undefined}
-							expanded={!canHover && hasTouchCard(item) ? active === index : undefined}
-						/>
-					</motion.div>
+					<Fragment key={item.title}>
+						{groups && item.group && item.group !== items[index - 1]?.group && (
+							<motion.h3
+								variants={itemVariants}
+								className={`px-3 pb-1.5 text-base font-medium text-stone-400 ${index === 0 ? '' : 'pt-5'}`}
+							>
+								{groups.find((group) => group.id === item.group)?.label}
+							</motion.h3>
+						)}
+						<motion.div
+							ref={(element) => {
+								itemRefs.current[index] = element;
+							}}
+							variants={itemVariants}
+							onFocus={canHover ? () => pointAt(index) : undefined}
+							onBlur={canHover ? scheduleClose : undefined}
+						>
+							<ProjectItem
+								title={item.title}
+								date={item.date}
+								href={item.href}
+								active={active === index}
+								interactive={Boolean(item.href || item.shots?.length)}
+								sharedHighlight={MORPH_HIGHLIGHT}
+								onActivate={!canHover && hasTouchCard(item) ? () => toggle(index) : undefined}
+								expanded={!canHover && hasTouchCard(item) ? active === index : undefined}
+							/>
+						</motion.div>
+					</Fragment>
 				))}
 			</div>
 

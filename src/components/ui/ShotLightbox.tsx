@@ -4,6 +4,7 @@ import { motion, type Transition, useReducedMotion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Shot } from '../../lib/projects';
+import { videoResume } from './ShotVideo';
 
 /* ─────────────────────────────────────────────────────────
  * SHOT LIGHTBOX — MORPH STORYBOARD
@@ -43,6 +44,8 @@ const LIGHTBOX = {
 export interface LightboxRequest {
 	shot: Shot;
 	source: HTMLElement;
+	/* The card's clip, for a video shot. Its frame and position carry over. */
+	video?: HTMLVideoElement | null;
 }
 
 interface Props {
@@ -97,6 +100,11 @@ function LightboxLayer({
 	const { shot, source } = request;
 	const reduceMotion = useReducedMotion();
 	const closeRef = useRef<HTMLButtonElement>(null);
+	const videoRef = useRef<HTMLVideoElement>(null);
+	const frameRef = useRef<HTMLCanvasElement>(null);
+	/* Where the card's clip was when the lightbox opened. */
+	const startAt = useRef(0);
+	const [videoReady, setVideoReady] = useState(false);
 
 	const [viewport, setViewport] = useState<Viewport>(readViewport);
 	/* Where the shot sits when it is "closed": the thumbnail's rect, measured
@@ -139,6 +147,19 @@ function LightboxLayer({
 	useLayoutEffect(() => {
 		closeRef.current?.focus({ preventScroll: true });
 	}, []);
+
+	/* Paint the card's current frame before the lightbox shows, so the clip
+	 * picks up on the exact frame the card was on. */
+	useLayoutEffect(() => {
+		const source = request.video;
+		if (!source) return;
+		startAt.current = source.ended ? 0 : source.currentTime;
+		const canvas = frameRef.current;
+		if (!canvas || !source.videoWidth) return;
+		canvas.width = source.videoWidth;
+		canvas.height = source.videoHeight;
+		canvas.getContext('2d')?.drawImage(source, 0, 0, canvas.width, canvas.height);
+	}, [request.video]);
 
 	const travel = reduceMotion ? LIGHTBOX.reduced : spring;
 
@@ -219,7 +240,12 @@ function LightboxLayer({
 				onAnimationComplete={(definition) => {
 					if (open || typeof definition !== 'object' || Array.isArray(definition)) return;
 					const landed = reduceMotion ? definition.opacity === 0 : definition.x === origin.left;
-					if (landed) onClosed();
+					if (!landed) return;
+					if (shot.video && videoRef.current) {
+						const video = videoRef.current;
+						videoResume.set(shot.video, video.ended ? 0 : video.currentTime);
+					}
+					onClosed();
 				}}
 			>
 				<img
@@ -230,7 +256,30 @@ function LightboxLayer({
 					height={shot.height}
 					className="absolute inset-0 size-full object-cover"
 				/>
-				{shot.full && (
+				{shot.video && (
+					<>
+						<canvas ref={frameRef} className="absolute inset-0 size-full object-cover" />
+						<motion.video
+							ref={videoRef}
+							src={shot.fullVideo ?? shot.video}
+							muted
+							playsInline
+							preload="auto"
+							className="absolute inset-0 size-full object-cover"
+							initial={{ opacity: 0 }}
+							animate={{ opacity: videoReady ? 1 : 0 }}
+							transition={LIGHTBOX.fullRes}
+							onLoadedMetadata={(event) => {
+								const video = event.currentTarget;
+								video.currentTime = startAt.current;
+								if (!reduceMotion) void video.play().catch(() => undefined);
+							}}
+							onSeeked={() => setVideoReady(true)}
+							onPlaying={() => setVideoReady(true)}
+						/>
+					</>
+				)}
+				{shot.full && !shot.video && (
 					<motion.img
 						src={shot.full}
 						alt={shot.alt}

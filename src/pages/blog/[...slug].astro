@@ -11,9 +11,7 @@ import Layout from '../../layouts/Layout.astro';
 import { formatDate, getPublishedPosts, readingTime } from '../../lib/blog';
 
 export async function getStaticPaths() {
-	// Blog section temporarily disabled — no post pages are generated.
-	const BLOG_DISABLED = true;
-	const posts = BLOG_DISABLED ? [] : await getPublishedPosts();
+	const posts = await getPublishedPosts();
 	return posts.map((post) => ({
 		params: { slug: post.id },
 		props: { post },

@@ -1,12 +1,9 @@
 ---
-// Blog section temporarily disabled — route returns 404 until re-enabled.
 import { PostList, type PostSummary } from '../../components/blog/PostList';
 import { Container } from '../../components/ui/Container';
 import { TopNav } from '../../components/ui/TopNav';
 import Layout from '../../layouts/Layout.astro';
 import { formatDate, getPublishedPosts, readingTime } from '../../lib/blog';
-
-return new Response(null, { status: 404 });
 
 const posts = await getPublishedPosts();
 
