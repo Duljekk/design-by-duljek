@@ -13,6 +13,9 @@ const blog = defineCollection({
 		date: z.coerce.date(),
 		tags: z.array(z.string()).default([]),
 		draft: z.boolean().default(false),
+		/* Built and reachable by URL, but left out of the writing lists — for case
+		 * studies that are linked from a project row instead. */
+		unlisted: z.boolean().default(false),
 	}),
 });
 

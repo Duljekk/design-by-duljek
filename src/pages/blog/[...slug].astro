@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import { Comments } from '../../components/blog/Comments';
+import { ProseZoom } from '../../components/blog/ProseZoom';
 import { ShareButtons } from '../../components/blog/ShareButtons';
 import { TableOfContents } from '../../components/blog/TableOfContents';
 import { Container } from '../../components/ui/Container';
@@ -21,6 +22,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const minutes = readingTime(post.body);
+const showShareAndComments = false;
 ---
 
 <Layout title={`${post.data.title} — Design by Duljek`} description={post.data.description}>
@@ -50,17 +52,22 @@ const minutes = readingTime(post.body);
 						</div>
 					</header>
 
-					<TableOfContents items={headings} client:load />
+					<TableOfContents items={headings.filter((h) => h.slug !== 'footnote-label')} client:load />
 
 					<div class="prose px-3">
 						<Content />
 					</div>
+					<ProseZoom client:idle />
 				</article>
 
-				<Divider client:visible />
-				<ShareButtons title={post.data.title} client:visible />
-				<Divider client:visible />
-				<Comments slug={post.id} client:visible />
+				{showShareAndComments && (
+					<>
+						<Divider client:visible />
+						<ShareButtons title={post.data.title} client:visible />
+						<Divider client:visible />
+						<Comments slug={post.id} client:visible />
+					</>
+				)}
 			</div>
 		</Container>
 	</main>

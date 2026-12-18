@@ -73,13 +73,13 @@ const TAB_ID = 'past-works';
 const PANEL_ID = 'past-works-panel';
 
 const TABS: readonly TabItem[] = [
-	{ id: 'web', label: 'Web' },
 	{ id: 'product', label: 'Product' },
+	{ id: 'web', label: 'Web' },
 ];
 
 export function PastWorks() {
 	const reduceMotion = useReducedMotion();
-	const [tab, setTab] = useState<ProjectCategory>('web');
+	const [tab, setTab] = useState<ProjectCategory>('product');
 	/* First reveal is a scroll-in and takes the site-wide cascade; everything
 	 * after a press is a swap and takes the tighter ripple. Same component, two
 	 * moments, two languages. */

@@ -93,6 +93,13 @@
 		@apply mt-5;
 	}
 
+	/* Hyphenation keeps justified lines from opening wide gaps between words
+	 * in the narrow ~620px column. */
+	.prose p,
+	.prose li {
+		@apply text-justify hyphens-auto;
+	}
+
 	.prose h2 {
 		@apply mt-10 scroll-mt-24 text-base font-medium text-stone-900;
 	}
@@ -101,8 +108,20 @@
 		@apply mt-8 scroll-mt-24 text-base font-medium text-stone-800;
 	}
 
+	/* h4/h5 sit below h3 without growing the type scale: smaller size and a
+	 * stone step lighter mark them as run-in subheads, not new sections. */
+	.prose h4 {
+		@apply mt-6 scroll-mt-24 text-base font-medium text-stone-700;
+	}
+
+	.prose h5 {
+		@apply mt-6 scroll-mt-24 text-sm font-medium tracking-wide text-stone-500 uppercase;
+	}
+
 	.prose h2 + *,
-	.prose h3 + * {
+	.prose h3 + *,
+	.prose h4 + *,
+	.prose h5 + * {
 		@apply mt-3;
 	}
 
@@ -153,5 +172,178 @@
 
 	.prose hr {
 		@apply border-stone-200;
+	}
+
+	/* Tables sit in a .table-scroll box (added by lib/prose-plugin.ts) that
+	 * owns the border and scrolls sideways on narrow screens. */
+	.prose .table-scroll {
+		@apply overflow-x-auto rounded-xl border border-stone-200;
+	}
+
+	.prose table {
+		@apply w-full border-collapse text-sm leading-6;
+	}
+
+	.prose thead th {
+		@apply border-b border-stone-200 bg-stone-100 font-medium text-stone-800;
+	}
+
+	.prose th,
+	.prose td {
+		@apply px-3 py-2 text-left align-top whitespace-nowrap;
+	}
+
+	.prose td {
+		@apply whitespace-normal tabular-nums;
+	}
+
+	.prose tbody tr + tr td {
+		@apply border-t border-stone-200;
+	}
+
+	.prose kbd {
+		@apply inline-block rounded-md border border-b-2 border-stone-300 bg-bone-white px-1.5 font-sans text-[0.8em] leading-5 font-medium text-stone-700;
+	}
+
+	/* Footnotes, as emitted by remark-gfm: a superscript ref in the text and a
+	 * <section data-footnotes> at the end of the post. */
+	.prose sup {
+		@apply ml-0.5 text-[0.7em] leading-none;
+	}
+
+	.prose sup a[data-footnote-ref] {
+		@apply font-medium text-stone-500 no-underline hover:text-stone-900;
+	}
+
+	.prose sup a[data-footnote-ref]::before {
+		content: "[";
+	}
+
+	.prose sup a[data-footnote-ref]::after {
+		content: "]";
+	}
+
+	.prose [data-footnotes] {
+		@apply mt-12 border-t border-stone-200 pt-6 text-sm leading-6 text-stone-500;
+	}
+
+	.prose [data-footnotes] ol {
+		@apply gap-1.5;
+	}
+
+	.prose [data-footnotes] li {
+		@apply scroll-mt-24;
+	}
+
+	.prose [data-footnotes] li p {
+		@apply inline;
+	}
+
+	.prose a[data-footnote-backref] {
+		@apply ml-1 font-normal text-stone-400 no-underline hover:text-stone-900;
+	}
+
+	/* Inline marks with no Markdown syntax, written as raw HTML in a post:
+	 * <u>, <mark>, <small>, <ins>, <del>. */
+	.prose u {
+		@apply underline decoration-stone-400 underline-offset-2;
+	}
+
+	.prose mark {
+		@apply rounded-sm bg-stone-200 px-0.5 text-stone-900;
+	}
+
+	.prose small {
+		@apply text-sm text-stone-500;
+	}
+
+	.prose del {
+		@apply text-stone-400;
+	}
+
+	.prose ins {
+		@apply text-stone-900 no-underline decoration-stone-400;
+	}
+
+	/* Opt-in text helpers for raw HTML in posts, e.g. <p class="lead">. Colours
+	 * stay on the stone scale: the token set has no accent colour. */
+	.prose .lead {
+		@apply text-lg leading-8 text-stone-800;
+	}
+
+	.prose .fine {
+		@apply text-sm leading-6 text-stone-500;
+	}
+
+	.prose .ink {
+		@apply text-stone-950;
+	}
+
+	.prose .muted {
+		@apply text-stone-400;
+	}
+
+	.prose .center {
+		@apply text-center;
+	}
+
+	.prose .right {
+		@apply text-right;
+	}
+
+	/* Figures. A standalone Markdown image becomes a <figure> (see
+	 * lib/prose-plugin.ts): the image in a stone frame, the caption below it.
+	 * The frame pads the image by 6px on every side, and its 13px corner is the
+	 * image's 6px plus that padding plus the 1px border, so both curves share
+	 * a centre. 6px is also
+	 * the corner the shot lightbox morphs from (ShotLightbox radiusFrom). */
+	.prose figure {
+		@apply mt-8 flex flex-col gap-3;
+	}
+
+	.prose figure + * {
+		@apply mt-8;
+	}
+
+	.prose .figure-zoom {
+		@apply block w-full cursor-zoom-in rounded-[13px] border border-stone-200 bg-stone-100 p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900;
+	}
+
+	.prose figure img {
+		@apply block h-auto w-full rounded-[6px] border-0 bg-bone-white shadow-[0px_0px_0px_1px_rgba(0,0,0,0.06)];
+	}
+
+	.prose figcaption {
+		@apply px-1.5 text-center text-sm leading-6 text-stone-500;
+	}
+
+	/* Embeds as raw HTML: <video> or an <iframe> (YouTube, Vimeo, Figma). */
+	.prose video,
+	.prose iframe {
+		@apply aspect-video h-auto w-full rounded-xl border border-stone-200 bg-stone-100;
+	}
+
+	/* Callouts. `> [!NOTE]` (also TIP, IMPORTANT, WARNING, CAUTION) on the first
+	 * line of a blockquote turns it into an <aside> (see lib/prose-plugin.ts). */
+	.prose .callout {
+		@apply flex flex-col gap-2 rounded-xl border border-stone-200 bg-stone-100 px-4 py-3 text-stone-700;
+	}
+
+	.prose .callout > * + * {
+		@apply mt-0;
+	}
+
+	.prose .callout-title {
+		@apply text-sm font-medium tracking-wide text-stone-900 uppercase;
+	}
+
+	.prose .callout-warning,
+	.prose .callout-caution {
+		@apply border-stone-300 bg-bone-white;
+	}
+
+	.prose .callout-warning .callout-title,
+	.prose .callout-caution .callout-title {
+		@apply text-stone-950;
 	}
 }

@@ -11,9 +11,9 @@ import { Writing, type WritingItem } from '../components/sections/Writing';
 import { Container } from '../components/ui/Container';
 import { Divider } from '../components/ui/Divider';
 import Layout from '../layouts/Layout.astro';
-import { formatDate, getPublishedPosts } from '../lib/blog';
+import { formatDate, getListedPosts } from '../lib/blog';
 
-const latestPosts: WritingItem[] = (await getPublishedPosts()).slice(0, 3).map((post) => ({
+const latestPosts: WritingItem[] = (await getListedPosts()).slice(0, 3).map((post) => ({
 	slug: post.id,
 	title: post.data.title,
 	date: formatDate(post.data.date),

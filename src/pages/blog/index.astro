@@ -3,9 +3,9 @@ import { PostList, type PostSummary } from '../../components/blog/PostList';
 import { Container } from '../../components/ui/Container';
 import { TopNav } from '../../components/ui/TopNav';
 import Layout from '../../layouts/Layout.astro';
-import { formatDate, getPublishedPosts, readingTime } from '../../lib/blog';
+import { formatDate, getListedPosts, readingTime } from '../../lib/blog';
 
-const posts = await getPublishedPosts();
+const posts = await getListedPosts();
 
 const summaries: PostSummary[] = posts.map((post) => ({
 	slug: post.id,

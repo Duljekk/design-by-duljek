@@ -107,7 +107,7 @@ export function TableOfContents({ items }: Props) {
 			{/* Fixed rail — xl and up, sitting in the right margin of the centred column */}
 			<nav
 				aria-label="Table of contents"
-				className="fixed top-28 left-[calc(50%+23rem)] hidden max-h-[70vh] w-52 overflow-auto xl:block"
+				className="fixed top-28 left-[calc(50%+23rem)] hidden max-h-[70vh] w-52 overflow-auto [scrollbar-width:none] xl:block [&::-webkit-scrollbar]:hidden"
 			>
 				{heading}
 				{list}

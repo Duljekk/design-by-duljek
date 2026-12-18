@@ -1,3 +1,5 @@
+import { Tag } from './Tag';
+
 interface Props {
 	title: string;
 	date: string;
@@ -32,6 +34,14 @@ export function ProjectItem({
 }: Props) {
 	const bg = sharedHighlight ? '' : `hover:bg-stone-100 ${active ? 'bg-stone-100' : ''}`;
 	const className = `group flex w-full items-center text-left rounded-xl py-2.5 pl-3 pr-3.5 transition-colors duration-200 ${bg}`;
+	/* Site-relative links (case studies on this site) stay in the tab and are
+	 * marked by a badge instead of an icon; outside sites open a new tab. */
+	const internal = href?.startsWith('/') ?? false;
+	const iconClassName = `size-4 shrink-0 transition duration-200 ${
+		active
+			? 'translate-x-0 opacity-100'
+			: '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
+	}`;
 
 	const body = (
 		<>
@@ -39,25 +49,28 @@ export function ProjectItem({
 				<p className="text-base font-medium text-stone-900">{title}</p>
 				<p className="text-base text-stone-500">{date}</p>
 			</div>
-			{/* Only rows that actually open somewhere get the open-in-new-tab arrow. */}
-			{href && (
-				<img
-					src="/icons/square-arrow.svg"
-					alt=""
-					width={16}
-					height={16}
-					className={`size-4 shrink-0 transition duration-200 ${
-						active
-							? 'translate-x-0 opacity-100'
-							: '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
-					}`}
-				/>
+			{internal ? (
+				<Tag outlined>Case study</Tag>
+			) : (
+				href && (
+					<img
+						src="/icons/square-arrow.svg"
+						alt=""
+						width={16}
+						height={16}
+						className={iconClassName}
+					/>
+				)
 			)}
 		</>
 	);
 
 	if (href) {
-		return (
+		return internal ? (
+			<a href={href} className={className}>
+				{body}
+			</a>
+		) : (
 			<a href={href} target="_blank" rel="noopener noreferrer" className={className}>
 				{body}
 			</a>

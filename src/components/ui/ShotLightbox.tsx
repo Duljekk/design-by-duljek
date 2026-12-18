@@ -1,7 +1,7 @@
 'use client';
 
-import { motion, type Transition, useReducedMotion } from 'motion/react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion, type Transition, useMotionValue, useReducedMotion } from 'motion/react';
+import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Shot } from '../../lib/projects';
 import { videoResume } from './ShotVideo';
@@ -24,7 +24,11 @@ import { videoResume } from './ShotVideo';
  *          spring, no bounce; scrim and button fade out, and the thumbnail is
  *          handed back only once the shot has landed
  *
- *  reduced motion: no travel, the shot and scrim only fade
+ *  zoomable  (opt-in, blog figures) a press on the open shot zooms in on the
+ *          spot pressed instead of closing; moving the pointer pans, a
+ *          second press zooms back out. The scrim, button and Escape close.
+ *
+ *  reduced motion: no travel, the shot and scrim only fade, zoom is instant
  * ───────────────────────────────────────────────────────── */
 const LIGHTBOX = {
 	/* bounce: 0 = critically damped, like every other morph on the site. Any
@@ -39,6 +43,11 @@ const LIGHTBOX = {
 	radiusFrom: 6,
 	radiusTo: 12,
 	margin: 32, // px of breathing room between the shot and the viewport edge
+	/* Zoom on a zoomable shot: as far as the high-res file's own pixels allow,
+	 * held between these so a small file still zooms and a huge one stays usable. */
+	zoomMin: 2,
+	zoomMax: 4,
+	zoom: { type: 'spring', visualDuration: 0.35, bounce: 0 } as Transition,
 };
 
 export interface LightboxRequest {
@@ -53,6 +62,8 @@ interface Props {
 	/* The shot's spring, out to its fit and back onto its thumbnail. */
 	travel: Transition;
 	onClosed: () => void;
+	/* A press on the open shot zooms in rather than closing. */
+	zoomable?: boolean;
 }
 
 interface Viewport {
@@ -96,6 +107,7 @@ function LightboxLayer({
 	request,
 	travel: spring,
 	onClosed,
+	zoomable = false,
 }: Omit<Props, 'request'> & { request: LightboxRequest }) {
 	const { shot, source } = request;
 	const reduceMotion = useReducedMotion();
@@ -112,13 +124,30 @@ function LightboxLayer({
 	const [origin, setOrigin] = useState(() => source.getBoundingClientRect());
 	const [open, setOpen] = useState(true);
 	const [fullLoaded, setFullLoaded] = useState(false);
+	const [fullWidth, setFullWidth] = useState(shot.width);
+	const [zoomed, setZoomed] = useState(false);
+	/* Transform origin of the zoom, 0–1 across the shot. Following the pointer
+	 * keeps the spot under it fixed, which is what makes moving it pan. */
+	const originX = useMotionValue(0.5);
+	const originY = useMotionValue(0.5);
 
 	const target = fit(shot, viewport);
 	const closedScale = origin.width / target.width;
+	const zoomScale = Math.min(
+		LIGHTBOX.zoomMax,
+		Math.max(LIGHTBOX.zoomMin, fullWidth / target.width),
+	);
+
+	const aim = (event: MouseEvent<HTMLElement>) => {
+		const rect = event.currentTarget.getBoundingClientRect();
+		originX.set(Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)));
+		originY.set(Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)));
+	};
 
 	const close = () => {
 		if (!open) return;
 		if (source.isConnected) setOrigin(source.getBoundingClientRect());
+		setZoomed(false);
 		setOpen(false);
 	};
 
@@ -207,7 +236,9 @@ function LightboxLayer({
 			    width/height animation. The radius is animated in the shot's own
 			    (unscaled) units so it reads 6px on the thumbnail and 12px open. */}
 			<motion.div
-				className="absolute top-0 left-0 origin-top-left cursor-zoom-out overflow-hidden bg-stone-900"
+				className={`absolute top-0 left-0 origin-top-left overflow-hidden bg-stone-900 ${
+					zoomable && !zoomed ? 'cursor-zoom-in' : 'cursor-zoom-out'
+				}`}
 				style={{ width: target.width, height: target.height, willChange: 'transform' }}
 				initial={
 					reduceMotion
@@ -232,7 +263,13 @@ function LightboxLayer({
 								}
 				}
 				transition={travel}
-				onClick={close}
+				onClick={(event) => {
+					if (!zoomable) return close();
+					if (!open) return;
+					if (!zoomed) aim(event);
+					setZoomed(!zoomed);
+				}}
+				onPointerMove={zoomable && zoomed ? aim : undefined}
 				/* Only the animation that lands the shot back counts. Completion also
 				 * reports the opening animation and sub-animations like the radius,
 				 * which closed the lightbox a frame after the press, before the
@@ -248,56 +285,65 @@ function LightboxLayer({
 					onClosed();
 				}}
 			>
-				<img
-					src={shot.src}
-					srcSet={shot.srcSet}
-					alt=""
-					width={shot.width}
-					height={shot.height}
-					className="absolute inset-0 size-full object-cover"
-				/>
-				{shot.video && (
-					<>
-						<canvas ref={frameRef} className="absolute inset-0 size-full object-cover" />
-						<motion.video
-							ref={videoRef}
-							src={shot.fullVideo ?? shot.video}
-							muted
-							playsInline
-							preload="auto"
-							className="absolute inset-0 size-full object-cover"
-							initial={{ opacity: 0 }}
-							animate={{ opacity: videoReady ? 1 : 0 }}
-							transition={LIGHTBOX.fullRes}
-							onLoadedMetadata={(event) => {
-								const video = event.currentTarget;
-								video.currentTime = startAt.current;
-								if (!reduceMotion) void video.play().catch(() => undefined);
-							}}
-							onSeeked={() => setVideoReady(true)}
-							onPlaying={() => setVideoReady(true)}
-						/>
-					</>
-				)}
-				{shot.full && !shot.video && (
-					<motion.img
-						src={shot.full}
-						alt={shot.alt}
+				<motion.div
+					className="absolute inset-0"
+					style={{ originX, originY }}
+					initial={false}
+					animate={{ scale: zoomed ? zoomScale : 1 }}
+					transition={reduceMotion ? { duration: 0 } : LIGHTBOX.zoom}
+				>
+					<img
+						src={shot.src}
+						srcSet={shot.srcSet}
+						alt=""
 						width={shot.width}
 						height={shot.height}
-						decoding="async"
 						className="absolute inset-0 size-full object-cover"
-						initial={{ opacity: 0 }}
-						animate={{ opacity: fullLoaded ? 1 : 0 }}
-						transition={LIGHTBOX.fullRes}
-						onLoad={(event) => {
-							event.currentTarget
-								.decode()
-								.catch(() => undefined)
-								.then(() => setFullLoaded(true));
-						}}
 					/>
-				)}
+					{shot.video && (
+						<>
+							<canvas ref={frameRef} className="absolute inset-0 size-full object-cover" />
+							<motion.video
+								ref={videoRef}
+								src={shot.fullVideo ?? shot.video}
+								muted
+								playsInline
+								preload="auto"
+								className="absolute inset-0 size-full object-cover"
+								initial={{ opacity: 0 }}
+								animate={{ opacity: videoReady ? 1 : 0 }}
+								transition={LIGHTBOX.fullRes}
+								onLoadedMetadata={(event) => {
+									const video = event.currentTarget;
+									video.currentTime = startAt.current;
+									if (!reduceMotion) void video.play().catch(() => undefined);
+								}}
+								onSeeked={() => setVideoReady(true)}
+								onPlaying={() => setVideoReady(true)}
+							/>
+						</>
+					)}
+					{shot.full && !shot.video && (
+						<motion.img
+							src={shot.full}
+							alt={shot.alt}
+							width={shot.width}
+							height={shot.height}
+							decoding="async"
+							className="absolute inset-0 size-full object-cover"
+							initial={{ opacity: 0 }}
+							animate={{ opacity: fullLoaded ? 1 : 0 }}
+							transition={LIGHTBOX.fullRes}
+							onLoad={(event) => {
+								setFullWidth(event.currentTarget.naturalWidth);
+								event.currentTarget
+									.decode()
+									.catch(() => undefined)
+									.then(() => setFullLoaded(true));
+							}}
+						/>
+					)}
+				</motion.div>
 			</motion.div>
 		</div>
 	);
