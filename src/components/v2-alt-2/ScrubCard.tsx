@@ -41,7 +41,8 @@ const chipClass =
 const revealClass =
 	'translate-y-1 opacity-0 transition duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100';
 
-const hostOf = (href: string) => new URL(href).hostname.replace(/^www\./, '');
+const hostOf = (href: string) =>
+	href.startsWith('/') ? 'Case study' : new URL(href).hostname.replace(/^www\./, '');
 
 interface Props {
 	project: Project;
